@@ -458,7 +458,7 @@ shareButton.addEventListener("click", async () => {
 
 renderRecent();
 
-const DEFAULT_EMBED = "https://taifood-blog.asia/embed/nba/2026-12-16/lal-min/home";
+const DEFAULT_EMBED = "https://taifood-blog.asia/embed/nba/2026-12-16/lal-min_540p";
 const initial = new URLSearchParams(window.location.search);
 if (!initial.get("v")) {
   linkInput.value = DEFAULT_EMBED;
