@@ -84,9 +84,11 @@ const server = http.createServer((req, res) => {
   const path = require('path');
   const types = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css',
     '.mp4': 'video/mp4', '.ts': 'video/mp2t', '.mp3': 'audio/mpeg', '.md': 'text/markdown' };
-  const name = u.pathname === '/' ? 'index.html' : u.pathname.slice(1);
-  if (/^[a-zA-Z0-9._-]+$/.test(name) && types[path.extname(name)]) {
-    const file = path.join(__dirname, '..', name);
+  let name = u.pathname === '/' ? 'index.html' : u.pathname.slice(1);
+  let base = path.join(__dirname, '..');
+  if (name.startsWith('cabin/')) { base = path.join(__dirname, '..', '..', 'cabin-screen', 'public'); name = name.slice(6) || 'index.html'; }
+  if (/^[a-zA-Z0-9._/-]+$/.test(name) && !name.includes('..') && types[path.extname(name)]) {
+    const file = path.join(base, name);
     if (fs.existsSync(file)) {
       res.writeHead(200, { 'Content-Type': types[path.extname(name)] });
       return fs.createReadStream(file).pipe(res);
