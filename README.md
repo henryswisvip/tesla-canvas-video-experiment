@@ -69,3 +69,11 @@ served with CORS headers works.
 Passenger or parked use only. Watching video while driving is dangerous and
 illegal in most jurisdictions. This is a technical research artifact about
 where a safety control is implemented, not a driving aid.
+
+## v2 (Dec 16, 2026, in-car test)
+
+First in-car test: native `<video>` control froze in Drive as predicted;
+WebCodecs path did not play in the Tesla browser (older Chromium, no
+`VideoDecoder`). Added Experiment A: JSMpeg pure-JS MPEG1 decode to canvas
+(`sample.ts` + separate `sample.mp3` audio), which needs no WebCodecs.
+Experiment canvas is now above the control so both fit the Tesla viewport.

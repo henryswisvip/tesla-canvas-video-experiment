@@ -9,50 +9,37 @@
 <body>
 <header>
   <h1>Canvas Video Experiment</h1>
-  <p>Testing whether Tesla's Drive-mode restriction targets the HTML5
-     <code>&lt;video&gt;</code> element specifically, rather than moving
-     imagery on the screen in general.</p>
-  <p class="warn">Passenger / parked use only. The driver must never watch
-     or interact with video while driving.</p>
+  <p class="warn">Passenger / parked use only. Driver must never watch or interact while driving.</p>
 </header>
 
 <section class="controls">
-  <label>MP4 URL (H.264, CORS-enabled)
-    <input id="src" size="60"
-      value="sample.mp4">
-  </label>
-  <button id="load">Load &amp; play both</button>
-  <button id="stop" disabled>Stop</button>
+  <button id="play-jsmpeg">▶ Experiment A: JSMpeg JS decode → canvas</button>
+  <button id="play-webcodecs">▶ Experiment B: WebCodecs → canvas</button>
+  <button id="play-control">▶ Control: native &lt;video&gt;</button>
+  <button id="stop">Stop all</button>
 </section>
 
 <main>
   <figure>
-    <figcaption><strong>Control:</strong> native <code>&lt;video&gt;</code> element</figcaption>
-    <video id="control" controls muted playsinline></video>
-    <p class="note">Expected in Drive: freezes / pauses when the car leaves Park.</p>
+    <figcaption><strong>Experiment (canvas)</strong> — hypothesis: keeps playing in Drive</figcaption>
+    <canvas id="screen" width="640" height="360"></canvas>
   </figure>
-
   <figure>
-    <figcaption><strong>Experiment:</strong> WebCodecs decode → <code>&lt;canvas&gt;</code> paint,
-      audio via separate <code>&lt;audio&gt;</code></figcaption>
-    <canvas id="screen" width="854" height="480"></canvas>
-    <p class="note">Hypothesis: keeps rendering in Drive, because canvas is not
-       the element Tesla hooks.</p>
+    <figcaption><strong>Control (native &lt;video&gt;)</strong> — expected: freezes in Drive</figcaption>
+    <video id="control" controls muted playsinline src="sample.mp4"></video>
   </figure>
 </main>
 
 <section class="stats">
   <div>WebCodecs: <span id="wc">checking…</span></div>
-  <div>Frames decoded: <span id="decoded">0</span></div>
+  <div>Mode: <span id="mode">idle</span></div>
   <div>Frames painted: <span id="painted">0</span></div>
-  <div>Paint FPS (1s): <span id="fps">0</span></div>
   <div>Audio clock: <span id="clock">0.0s</span></div>
-  <div>Last frame timestamp: <span id="lastts">–</span></div>
 </section>
 
 <pre id="log"></pre>
-
-<audio id="audio" preload="auto"></audio>
+<audio id="audio" preload="auto" src="sample.mp3"></audio>
+<script src="jsmpeg.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/mp4box@0.5.2/dist/mp4box.all.min.js"></script>
 <script src="app.js"></script>
 </body>
