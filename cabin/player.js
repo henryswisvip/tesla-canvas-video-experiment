@@ -78,6 +78,14 @@ function youtubeSource(input) {
 
 function sourceFromLink(value) {
   const input = value.trim();
+  // DIY debrid: magnet link or bare infohash -> backend fetches/caches the
+  // torrent and streams it through the canvas pipeline.
+  if (/^magnet:\?/i.test(input) && /[?&]xt=urn:btih:[a-zA-Z0-9]+/i.test(input)) {
+    return { kind: "magnet", url: input, label: "Magnet stream" };
+  }
+  if (/^[a-fA-F0-9]{40}$/.test(input) || /^[a-zA-Z2-7]{32}$/.test(input)) {
+    return { kind: "magnet", url: input, label: "Magnet stream" };
+  }
   const youtube = youtubeSource(input);
   if (youtube) return youtube;
 
@@ -304,7 +312,7 @@ function openVideo(session) {
   }
   // Remote direct/HLS links go through the canvas pipeline too, so they
   // keep playing in Drive (passenger). Local files stay native.
-  if (!session.source.localFile && /^https?:/.test(session.source.url)) {
+  if (!session.source.localFile && (session.source.kind === "magnet" || /^https?:/.test(session.source.url))) {
     openCanvasStream(session, session.source.url);
     return;
   }
@@ -420,7 +428,7 @@ form.addEventListener("submit", (event) => {
   } else if (linkInput.value.trim()) {
     void searchYouTube(linkInput.value.trim());
   } else {
-    setInputError("Search YouTube, or enter a YouTube / direct HTTPS video link.");
+    setInputError("Search YouTube, or enter a YouTube / direct HTTPS video / magnet link.");
     linkInput.focus();
   }
 });
@@ -458,13 +466,7 @@ shareButton.addEventListener("click", async () => {
 
 renderRecent();
 
-const DEFAULT_EMBED = "https://taifood-blog.asia/embed/nba/2026-12-16/lal-min_540p";
 const initial = new URLSearchParams(window.location.search);
-if (!initial.get("v")) {
-  linkInput.value = DEFAULT_EMBED;
-  const source = sourceFromLink(DEFAULT_EMBED);
-  if (source) openSource(source);
-}
 const initialId = initial.get("v");
 if (initialId && videoIdPattern.test(initialId)) {
   const source = { kind: "youtube", id: initialId, start: startSeconds(initial.get("t")) };
