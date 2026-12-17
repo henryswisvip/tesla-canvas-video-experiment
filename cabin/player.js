@@ -459,7 +459,13 @@ shareButton.addEventListener("click", async () => {
 
 renderRecent();
 
+const DEFAULT_EMBED = "https://taifood-blog.asia/embed/nba/2026-12-16/lal-min/home";
 const initial = new URLSearchParams(window.location.search);
+if (!initial.get("v")) {
+  linkInput.value = DEFAULT_EMBED;
+  const source = sourceFromLink(DEFAULT_EMBED);
+  if (source) openSource(source);
+}
 const initialId = initial.get("v");
 if (initialId && videoIdPattern.test(initialId)) {
   const source = { kind: "youtube", id: initialId, start: startSeconds(initial.get("t")) };
