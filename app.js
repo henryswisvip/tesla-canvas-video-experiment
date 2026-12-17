@@ -120,13 +120,13 @@ log('Ready. Test parked first, then compare in Drive (passenger observes).');
 
 /* ---- YouTube integration ---- */
 const backendInput = $('backend');
-backendInput.value = localStorage.getItem('backend') || '';
+backendInput.value = localStorage.getItem('backend') || 'https://domains-rules-infants-healthy.trycloudflare.com';
 $('backend-save').addEventListener('click', () => {
   localStorage.setItem('backend', backendInput.value.trim().replace(/\/$/, ''));
   log('Backend saved: ' + backendInput.value);
 });
 function backend() {
-  const b = (localStorage.getItem('backend') || '').replace(/\/$/, '');
+  const b = (localStorage.getItem('backend') || backendInput.value || '').replace(/\/$/, '');
   if (!b) log('Set the backend URL first (server/ in the repo).');
   return b;
 }
