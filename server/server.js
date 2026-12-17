@@ -97,9 +97,15 @@ wss.on('connection', (ws, req) => {
       '-vf', 'scale=854:480:force_original_aspect_ratio=decrease,pad=854:480:(ow-iw)/2:(oh-ih)/2,fps=30',
       '-c:v', 'mpeg1video', '-b:v', '1500k', '-bf', '0',
       '-c:a', 'mp2', '-b:a', '128k', '-ar', '44100', '-ac', '2',
-      '-f', 'mpegts', 'pipe:1',
+      '-flush_packets', '1', '-f', 'mpegts', 'pipe:1',
     ]);
-    ff.stdout.on('data', (chunk) => { if (ws.readyState === ws.OPEN) ws.send(chunk); });
+    console.log('resolved, ffmpeg starting, inputs:', urls.length);
+    let sent = 0;
+    ff.stdout.on('data', (chunk) => {
+      if (!sent) console.log('first chunk', chunk.length, 'bytes');
+      sent += chunk.length;
+      if (ws.readyState === ws.OPEN) ws.send(chunk);
+    });
     ff.stderr.on('data', (d) => console.error('ffmpeg:', String(d).trim()));
     const kill = () => { try { ff.kill('SIGKILL'); } catch {} };
     ws.on('close', kill);
