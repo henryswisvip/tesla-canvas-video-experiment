@@ -274,7 +274,30 @@ async function playHls(session) {
   }
 }
 
+function openCanvasStream(session, url) {
+  const canvas = document.createElement("canvas");
+  canvas.width = 854;
+  canvas.height = 480;
+  canvas.setAttribute("aria-label", session.source.label || "Video (canvas stream)");
+  media.append(canvas);
+  setPlayerMessage("Loading stream… (takes ~15 seconds)");
+  const wsUrl = streamBackend.replace(/^http/, "ws") +
+    "/stream?url=" + encodeURIComponent(url);
+  session.jsmpeg = new JSMpeg.Player(wsUrl, {
+    canvas,
+    audio: true,
+    videoBufferSize: 1024 * 1024,
+    onPlay: () => { if (current === session) setPlayerMessage(); },
+  });
+}
+
 function openVideo(session) {
+  // Remote direct/HLS links go through the canvas pipeline too, so they
+  // keep playing in Drive (passenger). Local files stay native.
+  if (!session.source.localFile && /^https?:/.test(session.source.url)) {
+    openCanvasStream(session, session.source.url);
+    return;
+  }
   const video = document.createElement("video");
   video.controls = true;
   video.playsInline = true;
