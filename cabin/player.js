@@ -85,7 +85,7 @@ function sourceFromLink(value) {
     const url = new URL(input);
     if (url.protocol !== "https:" || url.username || url.password || youtubeHosts.has(url.hostname)) return null;
     return {
-      kind: /\.m3u8$/i.test(url.pathname) ? "hls" : "video",
+      kind: /\.m3u8$/i.test(url.pathname) ? "hls" : /\.(mp4|webm|mov)$/i.test(url.pathname) ? "video" : "embed",
       url: url.href,
       label: url.hostname,
     };
@@ -292,6 +292,17 @@ function openCanvasStream(session, url) {
 }
 
 function openVideo(session) {
+  if (session.source.kind === "embed") {
+    const frame = document.createElement("iframe");
+    frame.src = session.source.url;
+    frame.allow = "autoplay; fullscreen; encrypted-media; picture-in-picture";
+    frame.allowFullscreen = true;
+    frame.referrerPolicy = "no-referrer";
+    frame.setAttribute("aria-label", session.source.label);
+    media.append(frame);
+    setPlayerMessage("Tap play in the embed (first tap may open an ad — close it and tap again).");
+    return;
+  }
   // Remote direct/HLS links go through the canvas pipeline too, so they
   // keep playing in Drive (passenger). Local files stay native.
   if (!session.source.localFile && /^https?:/.test(session.source.url)) {
