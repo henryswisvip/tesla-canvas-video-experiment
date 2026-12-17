@@ -50,6 +50,7 @@ function search(q, cb) {
 }
 
 function resolveStream(url, cb) {
+  // yt-dlp resolves YouTube and generic direct/HLS URLs alike.
   // Prefer a combined audio+video format <=480p so one ffmpeg input suffices.
   const args = ['-g', '-f', 'bv*[height<=480][vcodec^=avc1]+ba/bv*[height<=480]+ba/b[height<=480]/b',
     '--no-warnings', url];
@@ -109,7 +110,7 @@ wss.on('connection', (ws, req) => {
     for (const s of urls.slice(0, 2)) inputs.push('-i', s);
     const ff = spawn('ffmpeg', [
       '-hide_banner', '-loglevel', 'error', ...inputs,
-      '-map', '0:v:0', '-map', urls.length > 1 ? '1:a:0' : '0:a:0',
+      '-map', '0:v:0', '-map', urls.length > 1 ? '1:a:0' : '0:a:0?',
       '-vf', 'scale=854:480:force_original_aspect_ratio=decrease,pad=854:480:(ow-iw)/2:(oh-ih)/2,fps=30',
       '-c:v', 'mpeg1video', '-b:v', '1500k', '-bf', '0',
       '-c:a', 'mp2', '-b:a', '128k', '-ar', '44100', '-ac', '2',
