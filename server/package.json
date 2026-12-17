@@ -1,0 +1,1 @@
+{"dependencies":{"ws":"^8.17.0"},"description":"YouTube search + yt-dlp/ffmpeg MPEG1-TS WebSocket stream for the JSMpeg canvas player","main":"server.js","name":"tesla-canvas-video-server","private":true,"scripts":{"start":"node server.js"},"version":"1.0.0"}
