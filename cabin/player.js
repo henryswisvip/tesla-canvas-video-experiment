@@ -297,7 +297,6 @@ function openVideo(session) {
     frame.src = session.source.url;
     frame.allow = "autoplay; fullscreen; encrypted-media; picture-in-picture";
     frame.allowFullscreen = true;
-    frame.referrerPolicy = "no-referrer";
     frame.setAttribute("aria-label", session.source.label);
     media.append(frame);
     setPlayerMessage("Tap play in the embed (first tap may open an ad — close it and tap again).");
