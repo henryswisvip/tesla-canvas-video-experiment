@@ -77,3 +77,21 @@ WebCodecs path did not play in the Tesla browser (older Chromium, no
 `VideoDecoder`). Added Experiment A: JSMpeg pure-JS MPEG1 decode to canvas
 (`sample.ts` + separate `sample.mp3` audio), which needs no WebCodecs.
 Experiment canvas is now above the control so both fit the Tesla viewport.
+
+## v3: YouTube integration
+
+Search YouTube or paste a link in the page; click a result and it plays on
+the canvas. Requires the backend in `server/` (Cloudflare Pages/GitHub Pages
+are static-only and cannot run yt-dlp/ffmpeg):
+
+```sh
+cd server && npm install && node server.js   # PORT=8080
+# needs ffmpeg + yt-dlp on PATH
+```
+
+Backend: `GET /api/search?q=` (yt-dlp ytsearch) and
+`WS /stream?url=` (yt-dlp resolves <=480p, ffmpeg transcodes to
+MPEG1-TS mpeg1video+mp2, JSMpeg decodes in JS and paints canvas).
+Put the backend behind HTTPS/WSS (e.g. Cloudflare Tunnel) and paste its
+URL into the page's Backend field once; it is saved in localStorage.
+Verified locally Dec 16, 2026: search results + >200KB TS streamed.

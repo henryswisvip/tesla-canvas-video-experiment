@@ -117,3 +117,51 @@ $('play-control').addEventListener('click', () => {
 });
 $('stop').addEventListener('click', stopAll);
 log('Ready. Test parked first, then compare in Drive (passenger observes).');
+
+/* ---- YouTube integration ---- */
+const backendInput = $('backend');
+backendInput.value = localStorage.getItem('backend') || '';
+$('backend-save').addEventListener('click', () => {
+  localStorage.setItem('backend', backendInput.value.trim().replace(/\/$/, ''));
+  log('Backend saved: ' + backendInput.value);
+});
+function backend() {
+  const b = (localStorage.getItem('backend') || '').replace(/\/$/, '');
+  if (!b) log('Set the backend URL first (server/ in the repo).');
+  return b;
+}
+function playYouTube(url) {
+  const b = backend(); if (!b) return;
+  stopAll();
+  $('mode').textContent = 'YouTube → JSMpeg canvas';
+  const wsUrl = b.replace(/^http/, 'ws') + '/stream?url=' + encodeURIComponent(url);
+  log('Streaming ' + url + ' via ' + wsUrl);
+  jsmpegPlayer = new JSMpeg.Player(wsUrl, {
+    canvas: $('screen'), autoplay: true, audio: true,
+    onPlay: () => log('YouTube stream playing on canvas'),
+  });
+}
+async function ytSearch() {
+  const q = $('yt-query').value.trim();
+  if (!q) return;
+  if (/youtube\.com|youtu\.be/.test(q)) return playYouTube(q);
+  const b = backend(); if (!b) return;
+  log('Searching YouTube: ' + q);
+  const r = await fetch(b + '/api/search?q=' + encodeURIComponent(q));
+  const { results } = await r.json();
+  const box = $('yt-results');
+  box.innerHTML = '';
+  for (const v of results) {
+    const el = document.createElement('div');
+    el.className = 'yt-item';
+    el.innerHTML = `<img src="${v.thumbnail}" alt=""><div><strong></strong><br><span></span></div>`;
+    el.querySelector('strong').textContent = v.title;
+    el.querySelector('span').textContent = v.channel +
+      (v.duration ? ' · ' + Math.floor(v.duration / 60) + ':' + String(v.duration % 60).padStart(2, '0') : '');
+    el.addEventListener('click', () => playYouTube(v.url));
+    box.appendChild(el);
+  }
+  log(results.length + ' results');
+}
+$('yt-search').addEventListener('click', () => ytSearch().catch((e) => log('Search error: ' + e.message)));
+$('yt-query').addEventListener('keydown', (e) => { if (e.key === 'Enter') ytSearch().catch(() => {}); });

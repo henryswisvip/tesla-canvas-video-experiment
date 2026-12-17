@@ -12,6 +12,19 @@
   <p class="warn">Passenger / parked use only. Driver must never watch or interact while driving.</p>
 </header>
 
+<section class="yt">
+  <h2>YouTube → canvas</h2>
+  <div class="controls">
+    <input id="yt-query" size="40" placeholder="Search YouTube, or paste a YouTube link">
+    <button id="yt-search">Search / Play link</button>
+  </div>
+  <div class="controls">
+    <label>Backend <input id="backend" size="36" placeholder="https://your-server.example.com"></label>
+    <button id="backend-save">Save backend</button>
+  </div>
+  <div id="yt-results"></div>
+</section>
+
 <section class="controls">
   <button id="play-jsmpeg">▶ Experiment A: JSMpeg JS decode → canvas</button>
   <button id="play-webcodecs">▶ Experiment B: WebCodecs → canvas</button>
